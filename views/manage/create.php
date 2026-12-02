@@ -1,7 +1,3 @@
-<?php
-use App\SessionGuard as Guard;
-$currentUser = Guard::user();
-?>
 <!doctype html>
 <html lang="en">
 
@@ -31,75 +27,6 @@ $currentUser = Guard::user();
             .bd-placeholder-img-lg {
                 font-size: 3.5rem;
             }
-        }
-
-        /* Premium Header Styling */
-        .admin-header {
-            background-color: #1a1d20 !important;
-            border-bottom: 1px solid #343a40;
-        }
-        
-        .user-profile-box {
-            display: flex;
-            align-items: center;
-            padding: 5px 20px;
-            border-left: 1px solid #343a40;
-            margin-right: 10px;
-        }
-
-        .user-info-text {
-            display: flex;
-            flex-direction: column;
-            margin-left: 12px;
-            line-height: 1.2;
-        }
-
-        .user-name {
-            color: #fff;
-            font-weight: 600;
-            font-size: 1.05rem;
-        }
-
-        .user-role {
-            font-size: 0.75rem;
-            color: #0dcaf0;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            font-weight: 700;
-        }
-
-        .btn-logout {
-            background: rgba(220, 53, 69, 0.1);
-            color: #ff6b6b !important;
-            border: 1px solid rgba(220, 53, 69, 0.2);
-            border-radius: 6px;
-            padding: 6px 15px !important;
-            font-size: 0.85rem;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            margin-right: 15px;
-        }
-
-        .btn-logout:hover {
-            background: #dc3545;
-            color: #fff !important;
-        }
-
-        .avatar-circle {
-            width: 35px;
-            height: 35px;
-            border-radius: 50%;
-            font-size: 0.9rem;
-            box-shadow: 0 0 10px rgba(13, 202, 240, 0.2);
-        }
-
-        .user-avatar {
-            display: flex;
-            align-items: center;
-        }
-
-        .navbar-brand h5 {
-            letter-spacing: 1px;
         }
 
         .b-example-divider {
@@ -148,34 +75,22 @@ $currentUser = Guard::user();
 
 <body>
 
-    <header class="navbar navbar-dark sticky-top admin-header flex-md-nowrap p-0 shadow-sm">
+    <header class="navbar navbar-dark sticky-top bg-dark flex-md-nowrap p-0 shadow">
         <a href="home" class="navbar-brand col-md-3 col-lg-2 me-0 px-3 fs-6 ">
             <h5 class="m-0 display-4 fs-5 text-secondary fw-bold"><span class="text-primary fs-5 fw-bold">BOOK</span>worm</h5>
         </a>
         <button class="navbar-toggler position-absolute d-md-none collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>
-        
-        <div class="d-flex align-items-center ms-auto">
-            <div class="user-profile-box d-none d-md-flex">
-                <div class="user-avatar">
-                    <i class="fas fa-user-circle fa-2x text-secondary"></i>
-                </div>
-                <div class="user-info-text">
-                    <span class="user-name"><?= $this->e($currentUser->name) ?></span>
-                    <span class="user-role"><?= $this->e($currentUser->getRoleLabel()) ?></span>
-                </div>
-            </div>
-            
-            <div class="navbar-nav">
-                <div class="nav-item text-nowrap">
-                    <a class="nav-link btn-logout px-3" href="logout" onclick="event.preventDefault();
-                                                 document.getElementById('logout-form').submit();">
-                        <i class="fas fa-sign-out-alt me-1"></i> Đăng xuất
-                    </a>
-                    <form id="logout-form" action="logout" method="POST" style="display: none;">
-                    </form>
-                </div>
+        <div class="w-100 boder-bottom p-1">
+            <h3 class="fs-4 px-2 text-white text-center text-uppercase pt-2">Quản lý sản phẩm</h3>
+        </div>
+        <div class="navbar-nav">
+            <div class="nav-item text-nowrap">
+                <a class="nav-link px-3" href="logout" onclick="event.preventDefault();
+                                                 document.getElementById('logout-form').submit();">Đăng xuất</a>
+                <form id="logout-form" action="logout" method="POST" style="display: none;">
+                </form>
             </div>
         </div>
     </header>
@@ -191,50 +106,36 @@ $currentUser = Guard::user();
                                 Trang Chủ
                             </a>
                         </li>
-                        <?php if ($currentUser->can('product.view')): ?>
                         <li class="nav-item">
                             <a class="nav-link active" href="manageProduct">
                                 <i class="fa fa-book"></i>
                                 Sản Phẩm
                             </a>
                         </li>
-                        <?php endif; ?>
-
-                        <?php if ($currentUser->can('bill.view')): ?>
                         <li class="nav-item">
                             <a class="nav-link" href="manageBill">
                                 <i class="fa fa-shopping-cart"></i>
                                 Đơn Hàng
                             </a>
                         </li>
-                        <?php endif; ?>
-
-                        <?php if ($currentUser->can('user.view_all') || $currentUser->can('user.view_customers')): ?>
                         <li class="nav-item">
                             <a class="nav-link" href="users">
                                 <i class="fas fa-user-friends"></i>
                                 Người Dùng
                             </a>
                         </li>
-                        <?php endif; ?>
-
-                        <?php if ($currentUser->can('article.view')): ?>
                         <li class="nav-item">
                             <a class="nav-link" href="manageArticles">
                                 <i class="fas fa-newspaper"></i>
-                                Bài Viết
+                                Bài Viết
                             </a>
                         </li>
-                        <?php endif; ?>
-
-                        <?php if ($currentUser->can('dashboard.view')): ?>
                         <li class="nav-item">
                             <a class="nav-link" href="dashboard">
                                 <i class="fas fa-chart-line"></i>
                                 Dashboard
                             </a>
                         </li>
-                        <?php endif; ?>
                     </ul>
                 </div>
             </nav>

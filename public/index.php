@@ -12,39 +12,6 @@ define('APPNAME', 'Bookworms Store');
 session_start();
 checkRememberedLogin();
 
-// --- KIỂM TRA CHẾ ĐỘ BẢO TRÌ (MAINTENANCE MODE FROM DATABASE) ---
-try {
-    $maintenanceSetting = \Illuminate\Database\Capsule\Manager::table('settings')->where('key', 'maintenance')->first();
-    $maintenance = ($maintenanceSetting && $maintenanceSetting->value === '1');
-} catch (\Exception $e) {
-    $maintenance = false;
-}
-
-if ($maintenance) {
-    // Kiểm tra xem user hiện tại có phải là nhân viên quản trị hay không
-    $isStaff = false;
-    if (class_exists('\App\SessionGuard') && \App\SessionGuard::isUserLoggedIn()) {
-        $user = \App\SessionGuard::user();
-        if ($user && $user->isStaff()) {
-            $isStaff = true;
-        }
-    }
-    
-    $requestUri = $_SERVER['REQUEST_URI'] ?? '';
-    // Bỏ qua chặn cho các route xác thực (đăng nhập, đăng xuất, google, facebook) để admin thao tác
-    $isAuthRoute = (strpos($requestUri, 'login') !== false || 
-                    strpos($requestUri, 'logout') !== false || 
-                    strpos($requestUri, 'auth') !== false ||
-                    strpos($requestUri, 'systemConfig') !== false ||
-                    strpos($requestUri, 'toggleMaintenance') !== false);
-    
-    if (!$isStaff && !$isAuthRoute) {
-        http_response_code(503);
-        include __DIR__ . '/../views/errors/maintenance.php';
-        exit;
-    }
-}
-
 $router = new \Bramus\Router\Router();
 
 // Auth routes
@@ -85,6 +52,13 @@ $router->post('/del', '\App\Controllers\CartController@del');
 $router->get('/delCart', '\App\Controllers\CartController@delCart');
 $router->post('/pay', '\App\Controllers\CartController@pay');
 
+// SePay payment routes
+$router->get('/sepay/checkout/([0-9]+)', '\App\Controllers\PaymentController@sepayCheckout');
+$router->get('/sepay/success', '\App\Controllers\PaymentController@sepaySuccess');
+$router->get('/sepay/error', '\App\Controllers\PaymentController@sepayError');
+$router->get('/sepay/cancel', '\App\Controllers\PaymentController@sepayCancel');
+$router->post('/sepay/ipn', '\App\Controllers\PaymentController@sepayIpn');
+
 // Bill routes
 $router->get('/payHistory', '\App\Controllers\BillController@payHistory');
 $router->get('/detailBill', '\App\Controllers\BillController@detailBill');
@@ -106,17 +80,6 @@ $router->post('/createProduct', '\App\Controllers\Manage\ManagementController@cr
 $router->get('/manage/([A-Za-z0-9]+)', '\App\Controllers\Manage\ManagementController@showUpdatePage');
 $router->post('/manage/update/([A-Za-z0-9]+)', '\App\Controllers\Manage\ManagementController@update');
 $router->post('/manage/delete/([A-Za-z0-9]+)', '\App\Controllers\Manage\ManagementController@delete');
-
-// Metadata management
-$router->post('/addType', '\App\Controllers\Manage\ManagementController@addType');
-$router->post('/updateType', '\App\Controllers\Manage\ManagementController@updateType');
-$router->post('/deleteType/([A-Za-z0-9]+)', '\App\Controllers\Manage\ManagementController@deleteType');
-$router->post('/addAuthor', '\App\Controllers\Manage\ManagementController@addAuthor');
-$router->post('/updateAuthor', '\App\Controllers\Manage\ManagementController@updateAuthor');
-$router->post('/deleteAuthor/([A-Za-z0-9]+)', '\App\Controllers\Manage\ManagementController@deleteAuthor');
-$router->post('/addPublisher', '\App\Controllers\Manage\ManagementController@addPublisher');
-$router->post('/updatePublisher', '\App\Controllers\Manage\ManagementController@updatePublisher');
-$router->post('/deletePublisher/([A-Za-z0-9]+)', '\App\Controllers\Manage\ManagementController@deletePublisher');
 
 //Management Bill routes
 $router->get('/manageBill', '\App\Controllers\Manage\ManagementController@manageBill');
@@ -141,20 +104,8 @@ $router->get('/users', '\App\Controllers\Manage\ManagementController@getAllUsers
 $router->post('/users', '\App\Controllers\Manage\ManagementController@sortAllUsers');
 $router->get('/userInfo', '\App\Controllers\Manage\ManagementController@userInfo');
 $router->post('/updateUser', '\App\Controllers\Manage\ManagementController@updateUser');
-$router->get('/getUserOrders', '\App\Controllers\Manage\ManagementController@getUserOrders');
 $router->get('/passChange', '\App\Controllers\Manage\ManagementController@passChange');
 $router->post('/updatePass', '\App\Controllers\Manage\ManagementController@updatePass');
-$router->post('/createStaff', '\App\Controllers\Manage\ManagementController@createStaff');
-$router->post('/deleteUser', '\App\Controllers\Manage\ManagementController@deleteUser');
-$router->post('/updateStaff', '\App\Controllers\Manage\ManagementController@updateStaff');
-
-// System Logs & System Operations Routes
-$router->get('/systemLogs', '\App\Controllers\Manage\ManagementController@systemLogs');
-$router->post('/clearLogs', '\App\Controllers\Manage\ManagementController@clearLogs');
-$router->get('/systemConfig', '\App\Controllers\Manage\ManagementController@systemConfig');
-$router->post('/toggleMaintenance', '\App\Controllers\Manage\ManagementController@toggleMaintenance');
-$router->post('/clearCache', '\App\Controllers\Manage\ManagementController@clearCache');
-$router->post('/backupDb', '\App\Controllers\Manage\ManagementController@backupDb');
 
 $router->setBasePath('/bookstore/public');
 $router->run();

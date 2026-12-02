@@ -32,7 +32,9 @@ Dự án bao phủ đầy đủ luồng của một cửa hàng sách online quy
    - Thêm sách vào giỏ (yêu cầu đăng nhập).
    - Cập nhật số lượng, xóa sản phẩm khỏi giỏ.
    - Kiểm tra tồn kho khi thêm/cộng dồn sản phẩm.
-   - Đặt hàng (Checkout) với số điện thoại, địa chỉ giao hàng.
+   - Đặt hàng (Checkout) với số điện thoại, địa chỉ giao hàng và lựa chọn phương thức thanh toán:
+     - **COD**: Thanh toán khi nhận hàng.
+     - **SePay (Sandbox / Production)**: Tích hợp cổng thanh toán trực tuyến qua `SePayService` (ký HMAC-SHA256 Base64, chuyển hướng tới `/v1/checkout/init`, nhận callback `success`/`error`/`cancel` và xử lý webhook IPN `POST /sepay/ipn` xác thực qua header `X-Secret-Key`).
    - Tự động cập nhật tồn kho và lượt bán (`sold`) sau khi đặt hàng.
 
 3. **📦 Quản lý Đơn hàng / Hóa đơn (Order & Bill Management)**
@@ -99,11 +101,11 @@ Dự án bao phủ đầy đủ luồng của một cửa hàng sách online quy
 - **Nginx** (Alpine)
 - **MySQL 8.0**
 
-### 🚀 CI/CD Pipeline & Triển khai
-- **GitHub Actions:** Workflow `.github/workflows/docker-image.yml` tự động build & push Docker image mỗi khi push lên nhánh `main` (trừ các file `.md`, `.txt`, `.gitignore`, chính file workflow).
-- **Docker Hub:** Image được push với tag: `${DOCKER_USERNAME}/bookstore:tagname` (thiết lập qua `secrets`).
-- **Render / Cloud khác:** Trigger deploy thông qua `RENDER_DEPLOY_HOOK` (HTTP POST), giúp tự động cập nhật môi trường production.
-- **MySQL Managed (ví dụ: Aiven):** Có thể dùng cloud DB để tách biệt database khỏi server app.
+### 🚀 CI/CD Pipeline & Kiểm thử tự động
+- **GitLab CI (`.gitlab-ci.yml`):** Pipeline gồm 2 stage:
+  - `test`: Chạy trên image `php:8.4-cli`, cài dependencies qua `composer.phar`, kiểm tra cú pháp toàn bộ file PHP (`php -l`) và chạy bộ unit test (`php test/run_tests.php`).
+  - `build`: Tự động build Docker image (`docker/Dockerfile`) và push lên GitLab Container Registry khi có thay đổi mã nguồn.
+- **Unit Test (`test/`):** Bộ kiểm thử thuần PHP (48 test cases, không phụ thuộc package ngoài) bao phủ Models, Services (`SePayService`), Controllers, `SessionGuard`, Global Helpers, Routes và Views.
 
 ---
 
@@ -124,9 +126,12 @@ BookWorm/
 │   │   ├── HomeController.php  # Trang chủ, About, Search
 │   │   ├── ProductController.php # Hiển thị sản phẩm, chi tiết, phân loại
 │   │   ├── CartController.php  # Giỏ hàng & Thanh toán
+│   │   ├── PaymentController.php # Khởi tạo checkout SePay, callback & webhook IPN
 │   │   ├── BillController.php  # Lịch sử đơn hàng, hủy/xác nhận
 │   │   ├── ArticleController.php # Blog / Bài viết
 │   │   └── DashboardController.php # Dashboard phân tích dữ liệu
+│   ├── Services/               # Các lớp dịch vụ tích hợp bên thứ ba
+│   │   └── SePayService.php    # Cấu hình môi trường, ký HMAC-SHA256, xác thực IPN & gọi API SePay
 │   ├── Models/                 # Các Class Eloquent, đại diện cho các bảng trong DB
 │   │   ├── Product.php         # Sách
 │   │   ├── ProductType.php     # Loại sách
@@ -152,13 +157,30 @@ BookWorm/
 │   ├── layouts/                # Bố cục chung (Header, Footer, Search, Default layout)
 │   ├── auth/                   # Giao diện Đăng nhập, Đăng ký, Quên mật khẩu
 │   ├── products/               # Danh sách sản phẩm, Chi tiết sản phẩm
-│   ├── cart/                   # Giỏ hàng, Trang thanh toán thành công
+│   ├── cart/                   # Giỏ hàng, Trang thanh toán thành công, Chuyển hướng SePay
+│   │   ├── cart.php
+│   │   ├── pay.php
+│   │   └── sepay_checkout.php
 │   ├── bill/                   # Lịch sử mua hàng, Chi tiết hóa đơn
 │   ├── blog/                   # Danh sách bài viết, Chi tiết bài viết
 │   ├── about/                  # Trang giới thiệu
 │   ├── manage/                 # Trang quản trị Admin (Dashboard, CRUD sản phẩm/đơn hàng/bài viết/user)
 │   └── home.php                # Trang chủ
-├── .env                        # Lưu trữ biến môi trường (Credentials, Mail Config...)
+├── test/                       # Bộ Unit Test thuần PHP (48 test cases)
+│   ├── run_tests.php           # Entrypoint chạy toàn bộ test suites
+│   ├── TestRunner.php          # Helper assertion & báo cáo kết quả
+│   ├── FunctionsTest.php
+│   ├── SessionGuardTest.php
+│   ├── ProductModelTest.php
+│   ├── UserModelTest.php
+│   ├── ModelsTest.php
+│   ├── AuthControllerTest.php
+│   ├── ManagementControllerTest.php
+│   ├── ControllersTest.php
+│   ├── SePayServiceTest.php
+│   └── RoutesAndViewsTest.php
+├── .gitlab-ci.yml              # Pipeline CI/CD (test -> build)
+├── .env                        # Lưu trữ biến môi trường (Credentials, Mail, SePay Config...)
 ├── bootstrap.php               # Tệp cực quan trọng khởi động Core: load autoload, thiết lập DB Manager
 ├── composer.json               # Khai báo dependency và rule chạy chuẩn PSR-4 Autoload cho thư mục 'app'
 ├── docker-compose.yml          # Trái tim của toàn bộ lệnh Docker Orchestration
@@ -205,6 +227,14 @@ MAIL_USERNAME=your-email@gmail.com
 MAIL_PASSWORD="your-app-password"
 MAIL_ENCRYPTION=tls
 MAIL_FROM_ADDRESS="your-email@gmail.com"
+
+# Cấu hình Cổng thanh toán SePay (Sandbox / Production)
+SEPAY_ENV=sandbox
+SEPAY_MERCHANT_ID=your-merchant-id
+SEPAY_SECRET_KEY=your-secret-key
+SEPAY_CHECKOUT_URL=https://pay-sandbox.sepay.vn/v1/checkout/init
+SEPAY_API_URL=https://pgapi-sandbox.sepay.vn
+SEPAY_IPN=https://your-public-domain/
 ```
 
 ### Bước 3: Ráp hình Container (Build & Up services)
@@ -227,7 +257,17 @@ composer install
 exit
 ```
 
-### Bước 5: Thưởng thức thành quả (Enjoy!)
+### Bước 5: Chạy Kiểm thử (Run Tests)
+Để kiểm tra cú pháp PHP và chạy toàn bộ bộ unit test trong `test/`:
+```bash
+# Kiểm tra cú pháp toàn bộ file PHP
+find app public views test -name "*.php" -print0 | xargs -0 -n1 php -l
+
+# Chạy toàn bộ 48 unit test
+php test/run_tests.php
+```
+
+### Bước 6: Thưởng thức thành quả (Enjoy!)
 Hãy mở trình duyệt bất kỳ của bạn lên, và truy cập địa chỉ siêu cấp vũ trụ này:
 👉 **[http://localhost:8000](http://localhost:8000)**
 

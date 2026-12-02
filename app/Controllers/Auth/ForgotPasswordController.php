@@ -9,7 +9,7 @@ use League\Plates\Engine;
 
 class ForgotPasswordController
 {
-    private $templates;
+    private Engine $templates;
 
     public function __construct() {
         // Đường dẫn tới thư mục views

@@ -61,56 +61,30 @@
                     <?php if (!\App\SessionGuard::isUserLoggedIn()) : ?>
                         <a href="login" class="nav-item nav-link <?= ($activePage == 'login' or $activePage == 'register') ? 'active' : ''; ?>">👤Tài khoản</a>
                     <?php else : ?>
-                        <?php if (\App\SessionGuard::isStaffLoggedIn()) : ?>
+                        <?php if (\App\SessionGuard::isAdminLoggedIn()) : ?>
                             <div class="dropdown">
                                 <a href="#" class="dropdown-toggle nav-item nav-link" data-bs-toggle="dropdown" role="button" aria-expanded="false">
                                     Quản Lý<span class="caret"></span>
                                 </a>
-                                <ul class="dropdown-menu shadow border-0 mt-2" role="menu" style="min-width: 180px;">
-                                    <?php if (\App\SessionGuard::can('product.view')): ?>
-                                    <li class="ps-4 py-2 text-start">
-                                        <a href="manageProduct" class="text-dark text-decoration-none"><i class="fas fa-book me-2 text-primary"></i> Sản Phẩm</a>
+                                <ul class="dropdown-menu" role="menu">
+                                    <li class="ps-4 mb-2 text-start">
+                                        <a href="manageProduct">Sản Phẩm</a>
                                     </li>
-                                    <?php endif; ?>
-
-                                    <?php if (\App\SessionGuard::can('user.view_all') || \App\SessionGuard::can('user.view_customers')): ?>
-                                    <li class="ps-4 py-2 text-start">
-                                        <a href="users" class="text-dark text-decoration-none"><i class="fas fa-users me-2 text-primary"></i> Người Dùng</a>
+                                    <li class="ps-4 mb-2 text-start">
+                                        <a href="users">Người Dùng</a>
                                     </li>
-                                    <?php endif; ?>
-
-                                    <?php if (\App\SessionGuard::can('bill.view')): ?>
-                                    <li class="ps-4 py-2 text-start">
-                                        <a href="manageBill" class="text-dark text-decoration-none"><i class="fas fa-file-invoice-dollar me-2 text-primary"></i> Đơn Hàng</a>
+                                    <li class="ps-4 mb-2 text-start">
+                                        <a href="manageBill">Đơn Hàng</a>
                                     </li>
-                                    <?php endif; ?>
-
-                                    <?php if (\App\SessionGuard::can('article.view')): ?>
-                                    <li class="ps-4 py-2 text-start">
-                                        <a href="manageArticles" class="text-dark text-decoration-none"><i class="fas fa-newspaper me-2 text-primary"></i> Bài Viết</a>
+                                    <li class="ps-4 mb-2 text-start">
+                                        <a href="manageArticles">Bài Viết</a>
                                     </li>
-                                    <?php endif; ?>
-
-                                    <?php if (\App\SessionGuard::can('dashboard.view')): ?>
-                                    <li class="ps-4 py-2 text-start border-top mt-1">
-                                        <a href="dashboard" class="text-dark text-decoration-none"><i class="fas fa-chart-line me-2 text-primary"></i> Dashboard</a>
+                                    <li class="ps-4 mb-2 text-start">
+                                        <a href="dashboard">Dashboard</a>
                                     </li>
-                                    <?php endif; ?>
-
-                                    <?php if (\App\SessionGuard::can('log.view')): ?>
-                                    <li class="ps-4 py-2 text-start">
-                                        <a href="systemLogs" class="text-dark text-decoration-none"><i class="fas fa-clipboard-list me-2 text-primary"></i> Nhật Ký Hệ Thống</a>
-                                    </li>
-                                    <?php endif; ?>
-
-                                    <?php if (\App\SessionGuard::can('system.manage')): ?>
-                                    <li class="ps-4 py-2 text-start">
-                                        <a href="systemConfig" class="text-dark text-decoration-none"><i class="fas fa-cogs me-2 text-primary"></i> Thao Tác Hệ Thống</a>
-                                    </li>
-                                    <?php endif; ?>
                                 </ul>
                             </div>
-                        <?php endif; ?>
+                        <?php endif ?>
                         <div class="dropdown">
                             <a href="#" class="dropdown-toggle nav-item nav-link" data-bs-toggle="dropdown" role="button" aria-expanded="false">
                                 <span>👤</i> </span><?= $this->e(\App\SessionGuard::user()->name) ?> <span class="caret"></span>

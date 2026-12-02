@@ -59,7 +59,6 @@ class LoginController extends Controller
 
         if (!$user) {
             $error_wrong['email_password'] = 'Email hoặc mật khẩu không đúng.';
-            \App\Models\SystemLog::write('Đăng nhập thất bại', ['email' => $email, 'reason' => 'Email không tồn tại']);
         } elseif (Guard::login($user, ['email' => $email, 'password' => $password])) {
 
             // --- XỬ LÝ GHI NHỚ ĐĂNG NHẬP (AUTO LOGIN) ---
@@ -77,12 +76,10 @@ class LoginController extends Controller
             }
             // ---------------------------------------------
 
-            \App\Models\SystemLog::write('Đăng nhập', 'Đăng nhập thành công qua form');
             redirect('home'); // Đăng nhập thành công
             return;
         } else {
             $error_wrong['email_password'] = 'Mật khẩu không đúng.';
-            \App\Models\SystemLog::write('Đăng nhập thất bại', ['email' => $email, 'reason' => 'Sai mật khẩu']);
         }
 
         // Đăng nhập thất bại
@@ -98,7 +95,6 @@ class LoginController extends Controller
         // 1. Xóa token trong Database (Để cookie cũ không còn tác dụng)
         if (Guard::user()) {
             $user = Guard::user();
-            \App\Models\SystemLog::write('Đăng xuất', 'Người dùng đăng xuất');
             $user->update(['remember_token' => null]);
         }
 
@@ -232,7 +228,7 @@ class LoginController extends Controller
     // ==========================================
     // HÀM XỬ LÝ CHUNG CHO SOCIAL
     // ==========================================
-    private function processUserLogin($email, $name, $columnId, $socialId)
+    private function processUserLogin(string $email, string $name, string $columnId, string|int $socialId)
     {
         $user = User::where($columnId, $socialId)
             ->orWhere('email', $email)
@@ -262,7 +258,7 @@ class LoginController extends Controller
     // ==========================================
     // 4. CÁC HÀM HỖ TRỢ HTTP (cURL)
     // ==========================================
-    private function httpPost($url, $params)
+    private function httpPost(string $url, array $params)
     {
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $url);
@@ -271,11 +267,10 @@ class LoginController extends Controller
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false); // Localhost thì tắt check SSL
         $response = curl_exec($ch);
-        curl_close($ch);
         return json_decode($response, true);
     }
 
-    private function httpGet($url, $token = null)
+    private function httpGet(string $url, ?string $token = null)
     {
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $url);
@@ -285,7 +280,6 @@ class LoginController extends Controller
             curl_setopt($ch, CURLOPT_HTTPHEADER, ["Authorization: Bearer $token"]);
         }
         $response = curl_exec($ch);
-        curl_close($ch);
         return json_decode($response, true);
     }
 }

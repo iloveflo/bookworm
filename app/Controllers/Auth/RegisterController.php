@@ -10,9 +10,9 @@ class RegisterController extends Controller
 {
     public function __construct()
     {
-        // Ngăn chặn các user đã đăng nhập vào trang đăng ký, 
-        // TRỪ KHI họ có quyền tạo người dùng (như Admin muốn thêm nhân sự).
-        if (Guard::isUserLoggedIn() && !Guard::can('user.create')) {
+        // Kích hoạt lại logic Guest Middleware: 
+        // Ngăn chặn các user đã có phiên đăng nhập (session active) thực hiện lại hành vi POST/GET đăng ký.
+        if (Guard::isUserLoggedIn()) {
             redirect('/home');
         }
 
@@ -54,13 +54,7 @@ class RegisterController extends Controller
             // Không có lỗi -> Ghi vào CSDL
             $this->createUser($safeData);
 
-            $messages = ['success' => 'Tài khoản đã được tạo thành công.'];
-            
-            // Nếu người tạo là Admin đang thêm nhân sự, quay lại trang quản lý người dùng
-            if (Guard::isUserLoggedIn() && Guard::can('user.view_all')) {
-                redirect('users', ['messages' => $messages]);
-            }
-            
+            $messages = ['success' => 'Tài khoản đã được tạo thành công. Vui lòng đăng nhập.'];
             redirect('login', ['messages' => $messages]);
         }
 
@@ -117,7 +111,7 @@ class RegisterController extends Controller
         return $errors;
     }
 
-    protected function createUser($data)
+    protected function createUser(array $data)
     {
         User::create([
             'name' => $data['name'],

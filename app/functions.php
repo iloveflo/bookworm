@@ -12,7 +12,7 @@ if (!function_exists('http_accept_json')) {
 
 if (!function_exists('redirect')) {
 	// Chuyển hướng đến một trang khác
-	function redirect($location, array $data = [])
+	function redirect(string $location, array $data = [])
 	{
 		foreach ($data as $key => $value) {
 			$_SESSION[$key] = $value;
@@ -25,7 +25,7 @@ if (!function_exists('redirect')) {
 
 if (!function_exists('session_get_once')) {
 	// Đọc và xóa một biến trong $_SESSION
-	function session_get_once($name, $default = null)
+	function session_get_once(string $name, mixed $default = null)
 	{
 		$value = $default;
 		if (isset($_SESSION[$name])) {

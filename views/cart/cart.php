@@ -1,4 +1,8 @@
-<?php $this->layout("/layouts/default", ["title" => APPNAME]) ?>
+<?php
+/** @var iterable<int, mixed> $carts */
+$carts = $carts ?? [];
+$this->layout("/layouts/default", ["title" => APPNAME]);
+?>
 
 <?php $this->start("page") ?>
 
@@ -136,6 +140,16 @@
                                         <strong><?= $this->e($errors['address']) ?></strong>
                                     </span>
                                 <?php endif ?>
+                            </div>
+                        </div>
+
+                        <div class="mb-2 form-group">
+                            <label for="payment_method" class="col-md-6 control-label">💳 Phương thức thanh toán<code>*</code></label>
+                            <div>
+                                <select id="payment_method" name="payment_method" class="form-select">
+                                    <option value="COD">Thanh toán khi nhận hàng (COD)</option>
+                                    <option value="SEPAY">Thanh toán trực tuyến qua SePay (QR / Thẻ)</option>
+                                </select>
                             </div>
                         </div>
 

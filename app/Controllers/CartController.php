@@ -153,6 +153,12 @@ $tongTienSauGiam = $tongTienGoc - $giamGia;*/
 			Cart::where('ma_sach', $cart->ma_sach)->where('id', $cart->id)->delete();
 			$_SESSION['subtotal'] = 0;
 		}
+
+		if (($_POST['payment_method'] ?? 'COD') === 'SEPAY') {
+			redirect('/bookstore/public/sepay/checkout/' . $hoadon->ma_hoa_don);
+			return;
+		}
+
 		$this->sendPage('cart/pay', [
 			'bill' => BillDetail::join('sach', 'sach.ma_sach', '=', 'chitiethoadon.ma_sach')->where('ma_hoa_don', $hoadon->ma_hoa_don)->get(),
 			'billdetail' => Bill::where('ma_hoa_don', $hoadon->ma_hoa_don)->get()
